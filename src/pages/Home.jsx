@@ -8,6 +8,7 @@ import { createPageUrl } from '../utils';
 import PropertyCard from '../components/properties/PropertyCard';
 import { PropertyCardSkeletonGrid } from '../components/properties/PropertyCardSkeleton';
 import RecentlyViewed from '../components/home/RecentlyViewed';
+import HappeningsTeaser from '../components/home/HappeningsTeaser';
 import { HIGH_FETCH_PRIORITY } from '@/lib/listingPhotos';
 
 // Quick-filter chips for the East Valley cities Crandell specializes in.
@@ -355,6 +356,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Around town: local events and holiday lights */}
+      <HappeningsTeaser />
 
       {/* ================================================================
           LOCAL. ALWAYS. — team section with wide rectangular photo

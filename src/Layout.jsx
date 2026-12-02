@@ -19,7 +19,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
   Home, Heart, LayoutDashboard, LogOut, User, Menu, X, Search, TrendingUp, Phone,
-  ExternalLink, Instagram, Facebook, Youtube, Linkedin, MapPin,
+  ExternalLink, Instagram, Facebook, Youtube, Linkedin, MapPin, CalendarDays,
 } from 'lucide-react';
 
 import MortgageRateTicker from '@/components/MortgageRateTicker';
@@ -66,6 +66,7 @@ export default function Layout({ children, currentPageName }) {
   const mainNavLinks = [
     { name: 'Home', path: 'Home', icon: Home, show: true },
     { name: 'Search Homes', path: 'Search', icon: Search, show: true },
+    { name: 'Happenings', path: 'Happenings', icon: CalendarDays, show: true },
     { name: 'Saved Homes', path: 'SavedProperties', icon: Heart, show: !!user },
   ];
 
@@ -260,6 +261,7 @@ export default function Layout({ children, currentPageName }) {
               <h3 className="text-white text-[19px] mb-4">Explore</h3>
               <ul className="space-y-2.5 text-[14.5px]">
                 <li><Link to={createPageUrl('Search')} className="hover:text-white transition-colors">Search Homes</Link></li>
+                <li><Link to={createPageUrl('Happenings')} className="hover:text-white transition-colors">Local Happenings</Link></li>
                 {user && <li><Link to={createPageUrl('SavedProperties')} className="hover:text-white transition-colors">Saved Homes</Link></li>}
                 {LEAD_PATHS.map((link) => (
                   <li key={link.href}><a href={link.href} className="hover:text-white transition-colors">{link.name}</a></li>
