@@ -1,4 +1,5 @@
 import AdminDashboard from './pages/AdminDashboard';
+import Happenings from './pages/Happenings';
 import Home from './pages/Home';
 import IdxBrokerSetup from './pages/IdxBrokerSetup';
 import Login from './pages/Login';
@@ -16,6 +17,7 @@ import __Layout from './Layout.jsx';
 
 export const PAGES = {
     "AdminDashboard": AdminDashboard,
+    "Happenings": Happenings,
     "Home": Home,
     "IdxBrokerSetup": IdxBrokerSetup,
     "Login": Login,
