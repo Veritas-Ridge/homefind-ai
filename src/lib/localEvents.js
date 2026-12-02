@@ -88,6 +88,17 @@ export function overlaps(evt, { start, end }) {
   return evt.start_date <= end && evtEnd >= start;
 }
 
+// Weekly events ("Every Friday", "Saturdays Dec 5, 12 and 19") span weeks but
+// happen on specific days, so they sort with dated events, not seasonal ones.
+const WEEKLY = /\b(every|each)\s+(mon|tue|wed|thu|fri|sat|sun)|\b(mon|tues|wednes|thurs|fri|satur|sun)days\b/i;
+
+// Displays and seasonal attractions that run a week or more. Dated lists put
+// these after one day and weekend events so specific happenings aren't buried.
+export function isLongRunning(evt) {
+  if (!evt.end_date || WEEKLY.test(evt.hours || '')) return false;
+  return (toDate(evt.end_date) - toDate(evt.start_date)) / 864e5 >= 7;
+}
+
 export function isOngoing(evt, today = todayInPhoenix()) {
   return evt.start_date <= today && (evt.end_date || evt.start_date) >= today;
 }
