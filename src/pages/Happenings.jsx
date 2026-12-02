@@ -10,7 +10,7 @@ import EventCard from '@/components/happenings/EventCard';
 import EventEditorDialog from '@/components/happenings/EventEditorDialog';
 import {
   CITY_CENTERS, DEFAULT_CITY, EAST_VALLEY_CENTER, fetchPreferredCity, fetchUpcomingEvents,
-  formatRange, hasCoords, milesBetween, overlaps, thisWeekRange, thisWeekendRange, todayInPhoenix,
+  formatRange, hasCoords, isOngoing, milesBetween, overlaps, thisWeekRange, thisWeekendRange, todayInPhoenix,
 } from '@/lib/localEvents';
 
 /**
@@ -122,12 +122,17 @@ export default function Happenings() {
       return d != null && d <= NEARBY_MILES;
     });
 
-    // Lights are all "on" at once, so closest first. Dated events go by date,
-    // then distance; featured ones float up within the same day.
+    // Lights: what's lit tonight first, then what opens soon, closest first
+    // within each. Dated events go by date, then featured, then distance.
     return byScope
       .map((e) => ({ ...e, _distance: distanceOf(e) }))
       .sort((a, b) => {
-        if (view !== 'lights') {
+        if (view === 'lights') {
+          const aLive = isOngoing(a, today);
+          const bLive = isOngoing(b, today);
+          if (aLive !== bLive) return aLive ? -1 : 1;
+          if (!aLive && a.start_date !== b.start_date) return a.start_date < b.start_date ? -1 : 1;
+        } else {
           const aStart = a.start_date < today ? today : a.start_date;
           const bStart = b.start_date < today ? today : b.start_date;
           if (aStart !== bStart) return aStart < bStart ? -1 : 1;
@@ -177,16 +182,19 @@ export default function Happenings() {
           <p className="crandell-eyebrow text-primary mb-2">Local happenings</p>
           <h1 className="text-white font-normal leading-tight" style={{ fontSize: 'clamp(2rem, 2.6vw + 1rem, 3.25rem)' }}>
             What's happening in{' '}
-            <label className="relative inline-flex items-center">
-              <span className="sr-only">Choose a city</span>
+            {/* Visible text sizes to the city name; the native select sits on
+                top, invisible, so it still opens the system picker. */}
+            <label className="relative inline-flex items-baseline gap-2 text-primary cursor-pointer whitespace-nowrap">
+              <span className="underline decoration-2 underline-offset-[6px]">{city}</span>
+              <span className="text-[0.45em] relative -top-[0.2em]" aria-hidden="true">▼</span>
               <select
                 value={city}
                 onChange={(e) => updateParam('city', e.target.value)}
-                className="appearance-none bg-transparent text-primary underline decoration-2 underline-offset-[6px] cursor-pointer pr-7 focus:outline-none"
+                aria-label="Choose a city"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
               >
-                {cityOptions.map((c) => <option key={c} value={c} className="text-foreground">{c}</option>)}
+                {cityOptions.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <span className="pointer-events-none absolute right-0 text-primary text-[0.5em]" aria-hidden="true">▼</span>
             </label>
           </h1>
           <p className="text-white/75 text-lg mt-3 max-w-2xl">
