@@ -26,7 +26,7 @@ export const MAIN_SITE = 'https://crandellrealestate.com';
 export const LEAD_PATHS = [
   { name: 'Buy', href: `${MAIN_SITE}/buy/` },
   { name: 'Sell', href: `${MAIN_SITE}/sell/` },
-  { name: 'Move', href: `${MAIN_SITE}/move/` },
+  { name: 'Move Plan', href: `${MAIN_SITE}/move/` },
   { name: 'Invest', href: `${MAIN_SITE}/invest/` },
 ];
 
