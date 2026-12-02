@@ -9,7 +9,9 @@
 // untouched.
 // ============================================================================
 
-export const config = { matcher: ['/PropertyDetail', '/PropertyDetail/'] };
+// /Happenings gets the same treatment so a shared events link previews as
+// "What's happening in Queen Creek" instead of the generic Search Homes card.
+export const config = { matcher: ['/PropertyDetail', '/PropertyDetail/', '/Happenings', '/Happenings/'] };
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://bfnudxyxgjhdqwlcqyar.supabase.co';
 // Public anon key (same one shipped in the browser bundle); listings are
@@ -39,11 +41,73 @@ function sharePhoto(url) {
   return m ? `https://cdn.resize.sparkplatform.com/${m[1]}/1200x900/true/${m[2]}` : url;
 }
 
+function shareTags({ title, description, canonical, image, imageAlt, siteName = 'Crandell Real Estate Team' }) {
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<link rel="canonical" href="${esc(canonical)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${esc(siteName)}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${esc(canonical)}" />`,
+    ...(image ? [
+      `<meta property="og:image" content="${esc(image)}" />`,
+      `<meta property="og:image:alt" content="${esc(imageAlt || '')}" />`,
+      `<meta name="twitter:image" content="${esc(image)}" />`,
+    ] : []),
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+  ].join('\n    ');
+}
+
+// Drop the generic tags from index.html, then add the page specific ones.
+function withTags(html, tags) {
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, '')
+    .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
+    .replace(/<\/head>/i, `    ${tags}\n  </head>`);
+}
+
+function htmlResponse(html) {
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600',
+    },
+  });
+}
+
+async function happeningsPreview(url) {
+  const shellRes = await fetch(new URL('/index.html', url.origin));
+  if (!shellRes.ok) return;
+  const html = await shellRes.text();
+  // ?city=Gilbert etc. Letters and spaces only, so nothing odd lands in the tags.
+  const raw = (url.searchParams.get('city') || '').trim();
+  const city = /^[A-Za-z .'-]{2,40}$/.test(raw) ? titleCase(raw) : 'Queen Creek';
+  const qs = city === 'Queen Creek' ? '' : `?city=${encodeURIComponent(city)}`;
+  const tags = shareTags({
+    title: `What's happening in ${city}`,
+    description: `Holiday lights, weekend plans, and community events around ${city}. Updated every week, with everything on one map.`,
+    canonical: `${url.origin}/Happenings${qs}`,
+    image: `${url.origin}/share/happenings.jpg`,
+    imageAlt: `What's happening in ${city}: holiday lights, weekend plans, and community events`,
+    siteName: `What's happening in ${city}`,
+  });
+  return htmlResponse(withTags(html, tags));
+}
+
 export default async function middleware(request) {
   const ua = request.headers.get('user-agent') || '';
   if (!CRAWLER_UA.test(ua)) return; // normal visitors: continue to the SPA
 
   const url = new URL(request.url);
+  if (/^\/Happenings\/?$/.test(url.pathname)) {
+    try { return await happeningsPreview(url); } catch { return; }
+  }
+
   const id = url.searchParams.get('id') || '';
   if (!UUID.test(id)) return;
 
@@ -57,7 +121,7 @@ export default async function middleware(request) {
       fetch(new URL('/index.html', url.origin)),
     ]);
     if (!shellRes.ok) return;
-    let html = await shellRes.text();
+    const html = await shellRes.text();
 
     const rows = listingRes.ok ? await listingRes.json() : [];
     const p = Array.isArray(rows) ? rows[0] : null;
@@ -83,38 +147,11 @@ export default async function middleware(request) {
     }
 
     const canonical = `${url.origin}/PropertyDetail?id=${id}`;
-    const tags = [
-      `<title>${esc(title)}</title>`,
-      `<meta name="description" content="${esc(description)}" />`,
-      `<link rel="canonical" href="${esc(canonical)}" />`,
-      `<meta property="og:type" content="website" />`,
-      `<meta property="og:site_name" content="Crandell Real Estate Team" />`,
-      `<meta property="og:title" content="${esc(title)}" />`,
-      `<meta property="og:description" content="${esc(description)}" />`,
-      `<meta property="og:url" content="${esc(canonical)}" />`,
-      ...(image ? [
-        `<meta property="og:image" content="${esc(image)}" />`,
-        `<meta property="og:image:alt" content="${esc(p ? `Photo of ${titleCase(p.address)}` : '')}" />`,
-        `<meta name="twitter:image" content="${esc(image)}" />`,
-      ] : []),
-      `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
-      `<meta name="twitter:title" content="${esc(title)}" />`,
-      `<meta name="twitter:description" content="${esc(description)}" />`,
-    ].join('\n    ');
-
-    // Drop the generic tags, then add the listing ones.
-    html = html
-      .replace(/<title>[\s\S]*?<\/title>/i, '')
-      .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
-      .replace(/<\/head>/i, `    ${tags}\n  </head>`);
-
-    return new Response(html, {
-      status: 200,
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600',
-      },
+    const tags = shareTags({
+      title, description, canonical, image,
+      imageAlt: p ? `Photo of ${titleCase(p.address)}` : '',
     });
+    return htmlResponse(withTags(html, tags));
   } catch {
     return; // never break the page over a preview
   }
