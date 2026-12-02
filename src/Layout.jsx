@@ -251,7 +251,9 @@ export default function Layout({ children, currentPageName }) {
         <div className="crandell-container py-14">
           <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr_1fr] gap-10">
             <div>
-              <h2 className="text-white text-xl mb-3">Crandell Real Estate Team | Balboa Realty</h2>
+              <h2 className="mb-4">
+                <BrandLogo variant="footer" />
+              </h2>
               <p className="text-[15px] text-[var(--crandell-footer-muted)] max-w-md">
                 Buyer and seller guidance in Queen Creek and the East Valley, with strategy, presentation,
                 and coordination from one local team.
