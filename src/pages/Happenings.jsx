@@ -10,7 +10,7 @@ import EventCard from '@/components/happenings/EventCard';
 import EventEditorDialog from '@/components/happenings/EventEditorDialog';
 import {
   CITY_CENTERS, DEFAULT_CITY, EAST_VALLEY_CENTER, fetchPreferredCity, fetchUpcomingEvents,
-  formatRange, hasCoords, isOngoing, milesBetween, overlaps, thisWeekRange, thisWeekendRange, todayInPhoenix,
+  formatRange, hasCoords, isLongRunning, isOngoing, milesBetween, overlaps, thisWeekRange, thisWeekendRange, todayInPhoenix,
 } from '@/lib/localEvents';
 
 /**
@@ -123,7 +123,8 @@ export default function Happenings() {
     });
 
     // Lights: what's lit tonight first, then what opens soon, closest first
-    // within each. Dated events go by date, then featured, then distance.
+    // within each. Dated views: one day and short events first (by date, then
+    // featured, then distance), then anything running a week or more.
     return byScope
       .map((e) => ({ ...e, _distance: distanceOf(e) }))
       .sort((a, b) => {
@@ -133,6 +134,13 @@ export default function Happenings() {
           if (aLive !== bLive) return aLive ? -1 : 1;
           if (!aLive && a.start_date !== b.start_date) return a.start_date < b.start_date ? -1 : 1;
         } else {
+          const aLong = isLongRunning(a);
+          const bLong = isLongRunning(b);
+          if (aLong !== bLong) return aLong ? 1 : -1;
+          if (aLong && bLong) {
+            if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
+            return (a._distance ?? 9999) - (b._distance ?? 9999);
+          }
           const aStart = a.start_date < today ? today : a.start_date;
           const bStart = b.start_date < today ? today : b.start_date;
           if (aStart !== bStart) return aStart < bStart ? -1 : 1;
@@ -298,8 +306,13 @@ export default function Happenings() {
                 </div>
               )}
 
-              {visible.map((evt) => (
+              {visible.map((evt, i) => (
                 <div id={`evt-${evt.id}`} key={evt.id} className="scroll-mt-28">
+                  {view !== 'lights' && i > 0 && isLongRunning(evt) && !isLongRunning(visible[i - 1]) && (
+                    <p className="crandell-eyebrow text-muted-foreground pt-4 pb-2">
+                      Running all season · {visible.filter(isLongRunning).length}
+                    </p>
+                  )}
                   <EventCard
                     event={evt}
                     selected={evt.id === selectedId}
