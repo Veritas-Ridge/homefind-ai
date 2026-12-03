@@ -325,18 +325,24 @@ export default function Home() {
               </p>
             </Link>
 
-            {/* Sell Before You Buy card */}
+            {/* The Move Plan card (matches the main site's Move Plan offer) */}
             <a
-              href="https://crandellrealestate.com/sell/"
-              className="group border border-border rounded-xl p-6 md:p-8 hover:border-primary hover:shadow-md transition-all text-center h-full"
+              href="https://crandellrealestate.com/move/"
+              className="group border border-border rounded-xl p-6 md:p-8 hover:border-primary hover:shadow-md transition-all text-center h-full flex flex-col items-center"
             >
               <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                 <DollarSign className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Sell Before You Buy</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Sell for $2,300 flat</h3>
               <p className="text-muted-foreground text-sm">
-                Get a strategy for timing, pricing, and maximizing your equity.
+                No percentage of your equity. For qualifying households who buy their next home with us.
               </p>
+              <span className="mt-auto pt-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary text-secondary-foreground shadow-sm px-5 py-2 text-sm font-semibold group-hover:bg-[var(--crandell-ink-hover)] transition-colors">
+                  See The Move Plan
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </span>
             </a>
 
             {/* Meet the Team card */}

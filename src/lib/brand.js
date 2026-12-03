@@ -1,22 +1,19 @@
 // ============================================================================
 // Brand assets and shared links (one place to change them)
 // ----------------------------------------------------------------------------
-// LOGO SLOT: the final horizontal lockup is still being produced. Until then
-// the header renders a text wordmark matching crandellrealestate.com. To drop
-// the new files in:
-//   1. save the horizontal lockup as public/brand/logo-horizontal.svg (or .png)
-//      and a light version for dark backgrounds as public/brand/logo-horizontal-light.svg
-//   2. set LOGO.horizontal / LOGO.horizontalLight below to those paths
-// The slot is a fixed 40px tall box on desktop (32px on phones), so nothing
-// around it moves.
-// FAVICON: replace public/favicon.png (512x512) and public/brand/apple-touch-icon.png
-// (180x180) with the phoenix emblem; index.html and manifest.json already
-// point at them.
+// LOGOS (public/brand): the full set is in public/brand, named
+// {horizontal|stacked|phoenix}-{black|dark|ivory|light}.png. "light" files
+// are for light backgrounds (dark blue + black), "dark" files are for dark
+// backgrounds (light blue + cream). Usage mirrors crandellrealestate.com:
+//   header: phoenix emblem beside the text wordmark
+//   footer: horizontal lockup on the dark background
+// FAVICON: public/favicon.png and public/brand/apple-touch-icon.png are made
+// from phoenix-light.png.
 // ============================================================================
 
 export const LOGO = {
-  horizontal: null,       // e.g. '/brand/logo-horizontal.svg'
-  horizontalLight: null,  // e.g. '/brand/logo-horizontal-light.svg' (footer)
+  emblem: '/brand/phoenix-light.png',          // header, beside the wordmark
+  footer: '/brand/horizontal-dark.png',        // footer, on the dark background
   alt: 'Crandell Real Estate Team with Balboa Realty',
 };
 
@@ -26,7 +23,7 @@ export const MAIN_SITE = 'https://crandellrealestate.com';
 export const LEAD_PATHS = [
   { name: 'Buy', href: `${MAIN_SITE}/buy/` },
   { name: 'Sell', href: `${MAIN_SITE}/sell/` },
-  { name: 'Move', href: `${MAIN_SITE}/move/` },
+  { name: 'Move Plan', href: `${MAIN_SITE}/move/` },
   { name: 'Invest', href: `${MAIN_SITE}/invest/` },
 ];
 

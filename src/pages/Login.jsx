@@ -109,7 +109,7 @@ export default function Login() {
           {/* Logo / Title */}
           <div className="text-center mb-8">
             <a href="/" className="inline-flex justify-center mb-4" aria-label="Crandell Real Estate Team home">
-              <BrandLogo tone="light" />
+              <BrandLogo variant="footer" />
             </a>
             <h1 className="text-white text-3xl mb-2">Save homes, get alerts, book tours</h1>
             <p className="text-white/85">Browsing is always free. Sign in when you're ready to act.</p>
